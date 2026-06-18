@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>橡木與火藥 — 小鎮冒險者裝備店</title>
+    <style>
+        body { font-family: 'Segoe UI', Microsoft JhengHei, sans-serif; background: #f4f0ea; color: #333; margin: 0; padding: 20px; }
+        header { text-align: center; background: #5c4033; color: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .filter-buttons { text-align: center; margin: 20px 0; }
+        button { background: #8b5a2b; color: white; border: none; padding: 10px 20px; margin: 5px; cursor: pointer; border-radius: 4px; font-size: 14px; }
+        button:hover { background: #5c4033; }
+        .shop-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+        .item-card { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; }
+        .item-name { font-size: 18px; font-weight: bold; color: #8b5a2b; margin-bottom: 5px; }
+        .item-type { font-size: 12px; background: #e0e0e0; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 5px; width: fit-content; }
+        .type-firearm { background: #ffcccc; color: #cc0000; }
+        .item-stats { font-size: 13px; font-weight: bold; color: #d9534f; margin-bottom: 10px; background: #fff5f5; padding: 4px; border-radius: 4px; border-left: 3px solid #d9534f; }
+        .item-desc { font-size: 14px; color: #666; min-height: 40px; margin-bottom: 10px; }
+        .item-price { font-size: 16px; font-weight: bold; color: #b8860b; text-align: right; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>橡木與火藥 (Oak & Gunpowder)</h1>
+    <p>適合新手與小鎮民兵的軍備商店 — 內含武器傷害骰與護甲防禦數值</p>
+</header>
+
+<div class="filter-buttons">
+    <button onclick="filterItems('all')">全部商品 (40)</button>
+    <button onclick="filterItems('槍械')">槍械類 (12)</button>
+    <button onclick="filterItems('近戰武器')">近戰武器 (15)</button>
+    <button onclick="filterItems('常規遠程')">常規弓弩 (5)</button>
+    <button onclick="filterItems('防具與盾牌')">防具與盾牌 (8)</button>
+</div>
+
+<div class="shop-container" id="shop"></div>
+
+<script>
+const items = [
+    // 槍械類武器 (12把 - 30%)
+    { name: "老舊的火繩手槍", type: "槍械", stats: "傷害: 1d10 穿刺", price: "150 gp", desc: "常規遠程。城鎮民兵淘汰的舊火器，雖然粗糙但威力十足。" },
+    { name: "民用獵槍", type: "槍械", stats: "傷害: 2d6 穿刺", price: "250 gp", desc: "常規遠程。當地獵人常用的雙管獵槍，適合射擊野獸。" },
+    { name: "喇叭口燧發槍", type: "槍械", stats: "傷害: 1d12 穿刺", price: "300 gp", desc: "常規遠程。槍口呈喇叭狀，近距離射擊時能造成小範圍震懾。" },
+    { name: "護衛隊長的手槍 +1", type: "槍械", stats: "傷害: 1d10+1 穿刺", price: "600 gp", desc: "魔法遠程。刻有治安官徽記的精準手槍，子彈飛行速度極快。" },
+    { name: "退魔微光左輪", type: "槍械", stats: "傷害: 2d4 穿刺 + 1d4 光輝", price: "850 gp", desc: "魔法遠程。擊發時槍口閃爍聖光，對不死生物額外造成光輝傷害。" },
+    { name: "矮人鍛造重火槍", type: "槍械", stats: "傷害: 2d8 穿刺", price: "450 gp", desc: "常規遠程。沉重且後座力巨大，擁有極長的射程與破甲能力。" },
+    { name: "鍍銀燧發短槍", type: "槍械", stats: "傷害: 1d10 穿刺 (鍍銀)", price: "350 gp", desc: "常規遠程。槍管內側經過鍍銀處理，用以防範暗夜裡的狼人。" },
+    { name: "微風輕語長槍", type: "槍械", stats: "傷害: 1d12 穿刺", price: "900 gp", desc: "魔法遠程。射擊音量比普通槍械小一半，子彈附帶輕微的風元素推進。" },
+    { name: "魚叉手發射槍", type: "槍械", stats: "傷害: 1d8 穿刺", price: "200 gp", desc: "常規遠程。靠強力彈簧發射帶繩索的鐵矛，常用於捕獵大型魔暴獸。" },
+    { name: "發燙的元素卡賓槍", type: "槍械", stats: "傷害: 1d12 穿刺 或 火焰", price: "950 gp", desc: "魔法遠程。每天有 3 次機會，可將子彈傷害轉換為微型爆炎傷害。" },
+    { name: "走私者的隱蔽袖槍", type: "槍械", stats: "傷害: 1d6 穿刺", price: "400 gp", desc: "常規遠程。可以藏在衣袖內的小型單發火槍，極難被搜身發現。" },
+    { name: "斥候隊輕型手弩槍", type: "槍械", stats: "傷害: 1d8 穿刺", price: "500 gp", desc: "常規遠程。結合了機械弩與火藥推進的實驗性武器，射擊穩定。" },
+
+    // 近戰武器 (15把)
+    { name: "伐木工的大斧", type: "近戰武器", stats: "傷害: 1d12 揮砍", price: "20 gp", desc: "常規近戰。雖是工具但十分鋒利，適合力量型冒險者。" },
+    { name: "精兵鋼長劍", type: "近戰武器", stats: "傷害: 1d8 / 雙手1d10 揮砍", price: "15 gp", desc: "常規近戰。鎮上鐵匠精心鍛造的標準長劍，平衡感佳。" },
+    { name: "夜巡者短劍", type: "近戰武器", stats: "傷害: 1d6 刺擊", price: "10 gp", desc: "常規近戰。輕巧易揮舞，小鎮守衛夜間巡邏的標配。" },
+    { name: "農用雙叉鐮刀", type: "近戰武器", stats: "傷害: 1d4 揮砍", price: "5 gp", desc: "常規近戰。農民起義或貧窮冒險者常用的長柄武器。" },
+    { name: "淬毒匕首", type: "近戰武器", stats: "傷害: 1d4 刺擊 + 1d4 毒素", price: "75 gp", desc: "常規近戰。刀刃隱隱泛著綠光，擊中時有機率使目標感到噁心。" },
+    { name: "破舊的騎士長槍", type: "近戰武器", stats: "傷害: 1d12 刺擊", price: "25 gp", desc: "常規近戰。帶著些許鐵鏽，但尖端依然能夠輕易貫穿皮革。" },
+    { name: "鍛鐵重戰錘", type: "近戰武器", stats: "傷害: 1d8 / 雙手1d10 鈍擊", price: "15 gp", desc: "常規近戰。鐵匠鋪自用的重錘，砸在盔甲上極具破壞力。" },
+    { name: "微光附魔闊劍", type: "近戰武器", stats: "傷害: 1d8 揮砍", price: "400 gp", desc: "魔法近戰。注入了微弱法術，拔劍時能照亮周圍 10 呎範圍。" },
+    { name: "碎骨者釘頭錘", type: "近戰武器", stats: "傷害: 1d8 鈍擊", price: "35 gp", desc: "常規近戰。帶有粗暴突刺的鐵槌，對付骷髏等硬殼怪物十分有效。" },
+    { name: "迅捷細劍", type: "近戰武器", stats: "傷害: 1d8 刺擊", price: "25 gp", desc: "常規近戰。輕盈靈活，深受鎮上酒館浪子與吟遊詩人喜愛。" },
+    { name: "荊棘木手杖", type: "近戰武器", stats: "傷害: 1d6 / 雙手1d8 鈍擊", price: "5 gp", desc: "常規近戰。由堅硬的野生荊棘木製成，可作為德魯伊的施法媒介。" },
+    { name: "捕獸者雙面夾矛", type: "近戰武器", stats: "傷害: 1d6 刺擊", price: "12 gp", desc: "常規近戰。長柄前端帶有倒鉤，能限制中小型野獸的移動。" },
+    { name: "老鐵匠的傳家寶 +1", type: "近戰武器", stats: "傷害: 1d6+1 揮砍", price: "500 gp", desc: "魔法近戰。一把平衡度達到完美的精鋼手斧，揮砍更有力。" },
+    { name: "割裂者巨劍", type: "近戰武器", stats: "傷害: 2d6 揮砍", price: "50 gp", desc: "常規近戰。需要雙手揮舞的沉重鋼劍，能給予敵人致命一擊。" },
+    { name: "流水紋短刀", type: "近戰武器", stats: "傷害: 1d4 刺擊", price: "150 gp", desc: "常規近戰。刀身有特殊的折疊鍛造紋路，極其鋒利且不易折斷。" },
+
+    // 常規遠程弓弩 (5把)
+    { name: "水松木長弓", type: "常規遠程", stats: "傷害: 1d8 穿刺", price: "50 gp", desc: "常規遠程。傳統獵人長弓，射程遠，需要較強的拉力。" },
+    { name: "輕型十字弩", type: "常規遠程", stats: "傷害: 1d8 穿刺", price: "25 gp", desc: "常規遠程。配有簡單的機械扳機，不需要太多力量即可熟練使用。" },
+    { name: "老獵人的短弓", type: "常規遠程", stats: "傷害: 1d6 穿刺", price: "25 gp", desc: "常規遠程。輕便、易於在叢林或灌木叢中穿梭時攜帶。" },
+    { name: "重型圍城弩", type: "常規遠程", stats: "傷害: 1d10 穿刺", price: "50 gp", desc: "常規遠程. 裝填較慢，但威力足以射穿木質防壁。" },
+    { name: "微光追蹤弓", type: "常規遠程", stats: "傷害: 1d8 穿刺", price: "650 gp", desc: "魔法遠程。不凡級。射出的箭矢會帶有淡淡的光軌，微幅修正彈道。" },
+
+    // 防具與盾牌 (8件)
+    { name: "熟皮甲", type: "防具與盾牌", stats: "防禦: AC 11 + 敏捷調整值", price: "45 gp", desc: "輕甲。經過油煮軟化的厚皮革，提供了不錯的基礎防護與靈活性。" },
+    { name: "民兵鑲嵌皮甲", type: "防具與盾牌", stats: "防禦: AC 12 + 敏捷調整值", price: "75 gp", desc: "輕甲。在皮革內部鉚上了金屬片，加強對刀劍砍擊的防禦。" },
+    { name: "巡邏隊硬質鎖子襯衫", type: "防具與盾牌", stats: "防禦: AC 13 + 敏捷 (最高+2)", price: "100 gp", desc: "中甲。可以穿在衣物內層的金屬鎖子網，能有效抵擋刺擊。" },
+    { name: "舊式傭兵胸甲", type: "防具與盾牌", stats: "防禦: AC 14 + 敏捷 (最高+2)", price: "400 gp", desc: "中甲。護住軀幹的鋼製胸甲，雖然有些擦傷但防禦力依舊可靠。" },
+    { name: "鐵箍橡木盾", type: "防具與盾牌", stats: "防禦: AC +2", price: "10 gp", desc: "盾牌。厚橡木板外包鐵圈，是冒險者最實用的保命工具。" },
+    { name: "避箭藤蔓盾", type: "防具與盾牌", stats: "防禦: AC +2 (遠程抗性)", price: "350 gp", desc: "魔法盾牌。活體藤蔓編織的圓盾，對遠程弓箭與槍械有輕微的偏折效果。" },
+    { name: "厚重鋼製全身板甲", type: "防具與盾牌", stats: "防禦: AC 18 (需要力量15/隱匿劣勢)", price: "1500 gp", desc: "重甲。鎮上唯一的傳奇藏品，需要量身改造，防禦力驚人。" },
+    { name: "微光守護者皮甲", type: "防具與盾牌", stats: "防禦: AC 12 + 敏捷調整值", price: "550 gp", desc: "魔法輕甲。不凡級。穿戴者在對抗毒素的存活檢定中獲得優勢。" }
+];
+
+function displayItems(filteredItems) {
+    const shop = document.getElementById('shop');
+    shop.innerHTML = '';
+    filteredItems.forEach(item => {
+        const isFirearm = item.type === "槍械" ? "type-firearm" : "";
+        const card = `
+            <div class="item-card">
+                <div>
+                    <div class="item-name">${item.name}</div>
+                    <span class="item-type ${isFirearm}">${item.type}</span>
+                    <div class="item-stats">${item.stats}</div>
+                    <div class="item-desc">${item.desc}</div>
+                </div>
+                <div class="item-price">${item.price}</div>
+            </div>
+        `;
+        shop.innerHTML += card;
+    });
+}
+
+function filterItems(category) {
+    if (category === 'all') {
+        displayItems(items);
+    } else {
+        const filtered = items.filter(item => item.type === category);
+        displayItems(filtered);
+    }
+}
+
+// 首次加載顯示全部
+displayItems(items);
+</script>
+
+</body>
+</html>
